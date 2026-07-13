@@ -27,6 +27,7 @@ async def async_setup_entry(
         BusyEntity(esp3d),
         MeshEntity(esp3d),
         IsPrintingEntity(esp3d),
+        IsPausedEntity(esp3d),
     ]
     async_add_entities(new_devices)
 
@@ -120,6 +121,23 @@ class IsPrintingEntity(Base):
 
         self._attr_is_on = False
         self.esp3d.event_emitter.on(Event.IS_PRINTING, self.set_is_on)
+
+    def set_is_on(self, is_on: bool):
+        if self._attr_is_on != is_on:
+            self._attr_is_on = is_on
+            self.schedule_update_ha_state()
+
+
+class IsPausedEntity(Base):
+    def __init__(self, esp3d: Esp3d):
+        super().__init__(esp3d)
+
+        self._attr_device_class = BinarySensorDeviceClass.PROBLEM
+        self._attr_name = "Print paused"
+        self._attr_icon = "mdi:printer-3d-nozzle-alert"
+
+        self._attr_is_on = False
+        self.esp3d.event_emitter.on(Event.PRINT_PAUSED, self.set_is_on)
 
     def set_is_on(self, is_on: bool):
         if self._attr_is_on != is_on:

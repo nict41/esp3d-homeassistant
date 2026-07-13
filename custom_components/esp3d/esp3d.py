@@ -62,6 +62,7 @@ class Esp3d:
                 self.parse_sd_card_event(line)
                 self.parse_m73(line)
                 self.parse_notification(line)
+                self.parse_pause(line)
                 self.event_emitter.emit(Event.CONNECTION_STATUS, True)
 
     async def async_keep_alive(self):
@@ -192,6 +193,8 @@ class Esp3d:
             self.event_emitter.emit(Event.CURRENT_BYTE, None)
             self.event_emitter.emit(Event.TOTAL_BYTES, None)
             self.event_emitter.emit(Event.IS_PRINTING, False)
+            self.event_emitter.emit(Event.PRINT_PAUSED, False)
+            self.event_emitter.emit(Event.PAUSE_REASON, None)
 
         # If the input string does not match the expected format, return None
         return None
@@ -217,9 +220,32 @@ class Esp3d:
             self.event_emitter.emit(Event.UUID, uuid)
 
     def parse_is_busy(self, input_string: str):
-        pattern = r"busy: processing"
-        match = re.search(pattern, input_string)
-        self.event_emitter.emit(Event.IS_BUSY, match != None)
+        if re.search(r"busy:\s*paused for (?:user|input)", input_string):
+            self.event_emitter.emit(Event.IS_BUSY, True)
+            self.event_emitter.emit(Event.PRINT_PAUSED, True)
+            return
+        if re.search(r"busy:\s*processing", input_string):
+            self.event_emitter.emit(Event.IS_BUSY, True)
+            self.event_emitter.emit(Event.PRINT_PAUSED, False)
+            self.event_emitter.emit(Event.PAUSE_REASON, None)
+            return
+        self.event_emitter.emit(Event.IS_BUSY, False)
+
+    def parse_pause(self, input_string: str):
+        # Bonus signal: only present if HOST_ACTION_COMMANDS is enabled in Marlin.
+        if re.search(r"^//action:paused?\b", input_string):
+            self.event_emitter.emit(Event.PRINT_PAUSED, True)
+            return
+        match = re.search(r"^//action:prompt begin (\w+)", input_string)
+        if match:
+            (reason,) = match.groups()
+            self.event_emitter.emit(Event.PRINT_PAUSED, True)
+            self.event_emitter.emit(Event.PAUSE_REASON, reason)
+            return
+        if re.search(r"^//action:resumed?\b", input_string):
+            self.event_emitter.emit(Event.PRINT_PAUSED, False)
+            self.event_emitter.emit(Event.PAUSE_REASON, None)
+            return
 
     def parse_mesh(self, input_string: str):
         table = self.mesh_parser.parse(input_string)

@@ -35,6 +35,7 @@ async def async_setup_entry(
         PrintProgress(esp3d),
         PrintRemaining(esp3d),
         NotificationEntity(esp3d),
+        PauseReason(esp3d),
     ]
     async_add_entities(new_devices)
 
@@ -226,6 +227,23 @@ class NotificationEntity(Base):
 
     def set_state(self, value):
         self._state = value
+        self.schedule_update_ha_state()
+
+    @property
+    def state(self):
+        return self._state
+
+
+class PauseReason(Base):
+    def __init__(self, esp3d: Esp3d):
+        super().__init__(esp3d)
+        self._attr_name = "Pause reason"
+        self._attr_icon = "mdi:message-alert"
+        self.esp3d.event_emitter.on(Event.PAUSE_REASON, self.set_state)
+        self._state = ""
+
+    def set_state(self, value):
+        self._state = value or ""
         self.schedule_update_ha_state()
 
     @property

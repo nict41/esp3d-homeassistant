@@ -1128,6 +1128,40 @@ mode: single
 ```
 </details>
 
+## Filament runout / print paused notification
+
+This relies on Marlin's default `HOST_KEEPALIVE_FEATURE` busy heartbeat (`busy: processing` / `busy: paused for user`), which requires no extra configuration beyond `ADVANCED_PAUSE_FEATURE` + `FILAMENT_RUNOUT_SENSOR` + `FILAMENT_RUNOUT_SCRIPT "M600"` already needed to make a filament sensor pause the print.
+
+`sensor.<device>_pause_reason` is a bonus signal that only populates if your Marlin build also has `HOST_ACTION_COMMANDS` enabled (common on TFT setups that use `//action:prompt` for their own touchscreen Continue/Purge buttons). If it's not enabled the sensor just stays empty, which is fine — `binary_sensor.<device>_print_paused` still works either way.
+
+Before relying on this in production, enable `logger: custom_components.esp3d: debug` in HA and pull the filament mid-print to confirm the exact `Received: ...` lines in the log match what's expected, since serial text can vary slightly by Marlin fork/version.
+
+<details>
+  <summary>Print paused phone notification</summary>
+
+```yaml
+alias: Notify print paused (filament runout)
+description: ""
+trigger:
+  - platform: state
+    entity_id:
+      - binary_sensor.ultimaker_print_paused
+    to: "on"
+condition: []
+action:
+  - service: notify.mobile_app_pixel_7
+    data:
+      message: >-
+        Print paused{{ ' (' + states('sensor.ultimaker_pause_reason') + ')'
+        if states('sensor.ultimaker_pause_reason') not in ['', 'unknown', 'unavailable']
+        else '' }}
+      data:
+        priority: high
+        tag: print_paused
+mode: single
+```
+</details>
+
 ## Android status widget
 
 <img width="400" alt="image" src="https://github.com/user-attachments/assets/bdce2a62-4312-49d0-940f-e3a3aebcc088">
