@@ -1,27 +1,67 @@
-# esp3d-homeassistant
+# ESP3D for Home Assistant
 
-Esp3d (or any serial wifi equivalent) integration with home assistant
+Monitor and control a Marlin 3D printer from Home Assistant, through ESP3D or
+any other serial-to-Wi-Fi adapter.
+
+> [!NOTE]
+> This is a fork of [dbuezas/esp3d-homeassistant](https://github.com/dbuezas/esp3d-homeassistant)
+> by David Buezas, who wrote the integration. [What this fork adds](#what-this-fork-adds)
+> lists the differences.
 
 <img width="200" alt="image" src="https://github.com/dbuezas/esp3d-homeassistant/assets/777196/ccb69055-0e8b-41cd-bbea-6f7d19376f05">
 <img width="400" alt="image" src="https://github.com/dbuezas/esp3d-homeassistant/assets/777196/b614e39b-cb4f-47c1-9ac5-994e5acee072">
 <img width="200" alt="image" src="https://github.com/dbuezas/esp3d-homeassistant/assets/777196/f019ab7f-a9ea-4cdb-80f2-0e4ced05e15c">
 
+## What this fork adds
 
-# Requirements
+- **Print progress and time left** from Marlin's `M73` reports, for prints that
+  run from a touchscreen or a host rather than the SD card. See
+  [Print progress and remaining time](#print-progress-and-remaining-time).
+- **Pause detection**, for example when filament runs out:
+  `binary_sensor.<device>_print_paused` and `sensor.<device>_pause_reason`. See
+  [the example notification](#filament-runout--print-paused-notification).
+- An icon for the integration.
 
-- Marlin firmware
-- Serial to wifi adapter (like esp3d with telnet enabled)
+## Requirements
 
-## Auto updates require this marlin features:
+- A printer running Marlin firmware
+- A serial-to-Wi-Fi adapter, such as ESP3D with telnet enabled
 
-- AUTO_REPORT_TEMPERATURES
-- AUTO_REPORT_POSITION
-- AUTO_REPORT_SD_STATUS (for SD-card-based print progress)
-- M73_REPORT (for TFT/host-based print progress and remaining time)
+For automatic updates, the firmware needs these Marlin features:
 
-### Print progress & remaining time
+| Feature | Needed for |
+|---|---|
+| `AUTO_REPORT_TEMPERATURES` | Temperatures |
+| `AUTO_REPORT_POSITION` | Position |
+| `AUTO_REPORT_SD_STATUS` | Progress of prints from the SD card |
+| `M73_REPORT` | Progress and time left of prints from a touchscreen or host |
 
-Two sources are supported and can coexist:
+## Installation
+
+This fork and the original use the same folder and domain (`esp3d`), so install
+only one of them.
+
+### HACS (recommended)
+
+1. In [HACS](https://hacs.xyz/), open the **⋮** menu and choose **Custom repositories**.
+2. Add `https://github.com/nict41/esp3d-homeassistant` with type **Integration**.
+3. Find **esp3d** in the list, click **Download** and restart Home Assistant.
+
+### Manual
+
+1. Copy the `custom_components/esp3d` folder from this repository into
+   `config/custom_components` in your Home Assistant installation.
+2. Restart Home Assistant.
+
+## Configuration
+
+1. Go to **Settings > Devices & services** and click **Add integration**.
+2. Search for **esp3d**, then enter a name, the adapter's address and its telnet
+   port (23 by default).
+
+## Print progress and remaining time
+
+Two sources are supported and can be used together:
 
 | Source | Marlin feature | How it works |
 |--------|---------------|--------------|
@@ -30,44 +70,14 @@ Two sources are supported and can coexist:
 
 When both are active, M73 data takes priority for the progress sensor.
 
-# Installation
+## Example cards and automations
 
-<!-- ### Option 1: [HACS](https://hacs.xyz/) Link
-
-1. Click [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dbuezas&category=integration&repository=esp3d-homeassistant)
-2. Restart Home Assistant -->
-
-# Configuration
-
-- Go to Settings > Integrations
-- Click + ADD INTEGRATION and search for esp3d
-
-### Option 1: [HACS](https://hacs.xyz/)
-
-1. Or `HACS` > `Integrations` > `⋮` > `Custom Repositories`
-2. `Repository`: paste the url of this repo
-3. `Category`: Integration
-4. Click `Add`
-5. Close `Custom Repositories` modal
-6. Click `+ EXPLORE & DOWNLOAD REPOSITORIES`
-7. Search for `esp3d`
-8. Click `Download`
-9. Restart _Home Assistant_
-
-### Option 2: Manual copy
-
-1. Copy the `esp3d` folder inside `custom_components` of this repo to `/config/custom_components` in your Home Assistant instance
-2. Restart _Home Assistant_
-
-
-# Card example configs
-
-## Movement & Temperature controls
+### Movement & Temperature controls
 
 <details>
   <summary>Controls</summary>
 
-### Requires
+#### Requires
 
 - (optional) [card-mod](https://github.com/thomasloven/lovelace-card-mod)
 
@@ -606,12 +616,12 @@ cards:
 
 ---
 
-## Gcode, file and status controls
+### Gcode, file and status controls
 
 <details>
   <summary>Status card</summary>
 
-### Requires
+#### Requires
 
 - (optional) [card-mod](https://github.com/thomasloven/lovelace-card-mod)
 
@@ -923,7 +933,7 @@ cards:
 
 ---
 
-## Bed level & printed object visualisation
+### Bed level & printed object visualisation
 
 <details>
   <summary>3d visualization</summary>
@@ -1073,7 +1083,7 @@ layout:
 
 ---
 
-## Text to speech notification when print finished
+### Text to speech notification when print finished
 
 <details>
   <summary>Print finish phone notification</summary>
@@ -1101,7 +1111,7 @@ mode: single
 
 --
 
-## Phone progress notification 
+### Phone progress notification 
 
 <details>
   <summary>Progress notification</summary>
@@ -1128,7 +1138,7 @@ mode: single
 ```
 </details>
 
-## Filament runout / print paused notification
+### Filament runout / print paused notification
 
 This relies on Marlin's default `HOST_KEEPALIVE_FEATURE` busy heartbeat (`busy: processing` / `busy: paused for user`), which requires no extra configuration beyond `ADVANCED_PAUSE_FEATURE` + `FILAMENT_RUNOUT_SENSOR` + `FILAMENT_RUNOUT_SCRIPT "M600"` already needed to make a filament sensor pause the print.
 
@@ -1162,7 +1172,7 @@ mode: single
 ```
 </details>
 
-## Android status widget
+### Android status widget
 
 <img width="400" alt="image" src="https://github.com/user-attachments/assets/bdce2a62-4312-49d0-940f-e3a3aebcc088">
 
@@ -1186,3 +1196,9 @@ mode: single
 <b>🕒 Updated:</b> <i>{{ now().strftime('%I:%M %p') }}</i>
 ```
 </details>
+
+## Credits and license
+
+The original integration is by [David Buezas](https://github.com/dbuezas) and
+its [contributors](https://github.com/dbuezas/esp3d-homeassistant/graphs/contributors).
+Licensed under the [Apache License 2.0](LICENSE).
