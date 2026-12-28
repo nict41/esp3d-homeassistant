@@ -24,6 +24,7 @@ any other serial-to-Wi-Fi adapter.
 
 ## Requirements
 
+- Home Assistant 2024.1.1 or later
 - A printer running Marlin firmware
 - A serial-to-Wi-Fi adapter, such as ESP3D with telnet enabled
 
