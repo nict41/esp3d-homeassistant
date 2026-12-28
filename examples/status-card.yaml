@@ -1,0 +1,302 @@
+# G-code, file and status controls. Optional: card-mod. Needs an input_text.gcode_to_send
+# helper and a script.send_gcode of your own; remove those two lines if you do not have them.
+# Replace YOUR_DEVICE_ID and my_printer with your own.
+type: vertical-stack
+cards:
+  - type: entity
+    entity: sensor.my_printer_notification
+  - type: entities
+    entities:
+      - input_text.gcode_to_send
+      - script.send_gcode
+  - type: glance
+    entities:
+      - entity: sensor.my_printer_current_byte
+        name: Current
+      - entity: sensor.my_printer_total_bytes
+        name: Total
+      - entity: sensor.my_printer_print_progress
+        name: Progress
+      - type: button
+        name: Autofetch
+        tap_action:
+          action: toggle
+        entity: switch.my_printer_fetch_print_status
+  - type: entities
+    card_mod:
+      style: >-
+        {{'ha-card { opacity:.5; pointer-events: none }' if
+        states('binary_sensor.my_printer_is_printing') | bool == true else ''}}
+    entities:
+      - select.my_printer_file_selector
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - show_name: true
+        show_icon: true
+        type: button
+        name: Init card
+        entity: sensor.my_printer_nozzle
+        icon: mdi:sd
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M21
+      - show_name: true
+        show_icon: true
+        type: button
+        name: SD list
+        entity: sensor.my_printer_nozzle
+        icon: mdi:feature-search-outline
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M20 L
+      - show_name: true
+        show_icon: true
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        type: button
+        name: Print
+        entity: sensor.my_printer_nozzle
+        icon: mdi:play
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M24
+      - show_name: true
+        show_icon: true
+        type: button
+        name: STOP
+        entity: sensor.my_printer_nozzle
+        icon: mdi:stop
+        tap_action:
+          action: call-service
+          confirmation:
+            text: Stop the print?
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M524 ; Abort SD print
+              M77 ; Stop print timer
+              M18 ; Disable steppers
+      - show_name: true
+        show_icon: true
+        type: button
+        name: Break & Continue
+        entity: sensor.my_printer_nozzle
+        icon: mdi:play-protected-content
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M108
+      - show_name: true
+        show_icon: true
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        type: button
+        name: Change filament
+        entity: sensor.my_printer_nozzle
+        icon: mdi:reload
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M104 S200
+              M600 R200
+      - show_name: true
+        show_icon: true
+        type: button
+        name: Fetch mesh
+        entity: sensor.my_printer_nozzle
+        icon: mdi:grid
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M420 V
+      - show_name: true
+        show_icon: true
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        type: button
+        name: Load filament
+        entity: sensor.my_printer_nozzle
+        icon: mdi:login
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M701
+      - show_name: true
+        show_icon: true
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        type: button
+        name: Unload filament
+        entity: sensor.my_printer_nozzle
+        icon: mdi:logout
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M702
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - show_name: false
+        show_icon: true
+        type: button
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-left
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G1 X0 F18000
+      - show_name: false
+        show_icon: true
+        type: button
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-right
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G1 X200 F18000
+      - show_name: false
+        show_icon: true
+        type: button
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-up
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G1 Y200 F18000
+      - show_name: false
+        show_icon: true
+        type: button
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-down
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G1 Y0 F18000
+      - show_name: false
+        show_icon: true
+        type: button
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-up-down
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+              G1 Y0 F1200
+              G1 Y200 F1200
+      - show_name: false
+        show_icon: true
+        type: button
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-left-right
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200
+              G1 X0 F1200
+              G1 X200 F1200

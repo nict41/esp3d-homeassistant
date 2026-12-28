@@ -1,0 +1,11 @@
+<b>{{states('sensor.my_printer_notification')}}:</b> {{ states('sensor.my_printer_print_progress')|int(100) }}%
+
+{% set remaining = states('sensor.my_printer_remaining') | int(0) %}
+{% if remaining > 0 %}
+<br>
+<b>⏳ Remain:</b> <i>{{ '%02dh %02dm' | format(remaining // 60, remaining % 60) }}</i>
+<br>
+<b>⏰ Finish:</b> <i>{{ (now() + timedelta(minutes=remaining)).strftime('%I:%M %p') }}</i>
+{% endif %}
+<br>
+<b>🕒 Updated:</b> <i>{{ now().strftime('%I:%M %p') }}</i>

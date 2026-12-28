@@ -1,0 +1,20 @@
+# Keeps one phone notification updated with the print progress.
+# Replace my_printer with your own.
+alias: Notify print progress
+description: Notify print progress
+trigger:
+  - platform: state
+    entity_id:
+      - sensor.my_printer_print_progress
+condition: []
+action:
+  - service: notify.mobile_app_your_phone
+    data:
+      message: |
+        {{ trigger.to_state.state }}% complete
+      data:
+        notification_icon: mdi:printer-3d
+        tag: print_progress
+        clickAction: /lovelace/printer
+        sticky: true
+mode: single
