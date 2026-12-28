@@ -1,0 +1,528 @@
+# Movement and temperature controls. Optional: card-mod, to grey out buttons while printing.
+# Replace YOUR_DEVICE_ID and my_printer with your own.
+type: vertical-stack
+cards:
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - show_name: true
+        show_icon: true
+        type: button
+        name: Preheat
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:heat-wave
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M104 S200
+              M140 S50
+      - type: button
+        name: Cool down
+        entity: sensor.my_printer_nozzle
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        icon: mdi:snowflake-alert
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              M104 S0
+              M140 S0
+      - type: glance
+        entities:
+          - entity: binary_sensor.my_printer_busy
+            name: Busy
+      - type: button
+        entity: switch.printer_power
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Power
+        icon: mdi:power
+  - type: glance
+    entities:
+      - entity: sensor.my_printer_nozzle
+        name: Nozzle
+      - entity: number.my_printer_nozzle
+        name: Target
+      - entity: sensor.my_printer_bed
+        name: Bed
+      - entity: number.my_printer_bed
+        name: Target
+      - type: button
+        name: Autofetch
+        tap_action:
+          action: toggle
+        entity: switch.my_printer_fetch_temperatures
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Home X
+        entity: sensor.my_printer_nozzle
+        icon: mdi:axis-y-arrow
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G28 X
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Home Y
+        entity: sensor.my_printer_nozzle
+        icon: mdi:axis-x-arrow
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G28 Y
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Home Z
+        entity: sensor.my_printer_nozzle
+        icon: mdi:axis-z-arrow
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G28 Z
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Home
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G28
+  - square: true
+    columns: 4
+    type: grid
+    cards:
+      - type: button
+        card_mod:
+          style: "ha-card { visibility: hidden}"
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-up-bold
+        name: " "
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |-
+              G91
+              G1 Y+10
+              G90
+      - type: button
+        card_mod:
+          style: "ha-card { visibility: hidden}"
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Z -10
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-up-bold-outline
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |-
+              G91
+              G1 Z-10
+              G90
+  - square: true
+    columns: 4
+    type: grid
+    cards:
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: " "
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-left-bold
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |-
+              G91
+              G1 X-10
+              G90
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: " "
+        entity: sensor.my_printer_nozzle
+        icon: mdi:circle
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G1 X100 Y100
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: " "
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-right-bold
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |-
+              G91
+              G1 X+10
+              G90
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        name: Motors Off
+        icon: mdi:hand-back-left-off-outline
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: M84
+  - square: true
+    columns: 4
+    type: grid
+    cards:
+      - type: button
+        card_mod:
+          style: "ha-card { visibility: hidden}"
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: " "
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-down-bold
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |-
+              G91
+              G1 Y-10
+              G90
+      - type: button
+        card_mod:
+          style: "ha-card { visibility: hidden}"
+      - type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        name: Z +10
+        entity: sensor.my_printer_nozzle
+        icon: mdi:arrow-down-bold-outline
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |-
+              G91
+              G1 Z+10
+              G90
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - show_icon: false
+        name: 10mm/s
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G1 F600
+      - show_icon: false
+        name: 50mm/s
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G1 F3000
+      - show_icon: false
+        name: 100mm/s
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G1 F6000
+      - show_icon: false
+        name: 200mm/s
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: G1 F12000
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - show_icon: false
+        name: 500mm/s²
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: M204 T500
+      - show_icon: false
+        name: 1000mm/s²
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: M204 T1000
+      - show_icon: false
+        name: 5000mm/s²
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: M204 T5000
+      - show_icon: false
+        name: 10000mm/s²
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: M204 T10000
+  - square: false
+    columns: 4
+    type: grid
+    cards:
+      - show_icon: false
+        name: E-10
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G91
+              G1 E-10 F400
+              G90
+      - show_icon: false
+        name: E-1
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G91
+              G1 E-1 F400
+              G90
+      - show_icon: false
+        name: E+1
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G91
+              G1 E+1 F400
+              G90
+      - show_icon: false
+        name: E+10
+        type: button
+        card_mod:
+          style: >-
+            {{'ha-card { opacity:.5; pointer-events: none }' if
+            states('binary_sensor.my_printer_is_printing') | bool else ''}}
+        entity: sensor.my_printer_nozzle
+        icon: mdi:home
+        tap_action:
+          action: call-service
+          service: esp3d.send_gcode
+          target:
+            device_id: YOUR_DEVICE_ID
+          data:
+            gcode: |
+              G91
+              G1 E+10 F400
+              G90
+  - type: glance
+    entities:
+      - entity: sensor.my_printer_x
+        name: X
+      - entity: sensor.my_printer_y
+        name: "Y"
+      - entity: sensor.my_printer_z
+        name: Z
+      - entity: sensor.my_printer_e
+        name: E
+      - type: button
+        name: Autofetch
+        tap_action:
+          action: toggle
+        entity: switch.my_printer_fetch_positions

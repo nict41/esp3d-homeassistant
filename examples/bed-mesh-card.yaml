@@ -1,0 +1,135 @@
+# Bed mesh and print path in 3D. Needs plotly-graph-card. Assumes a 200 x 200 x 200 mm printer.
+# Replace my_printer with your own.
+type: custom:plotly-graph
+entities:
+  - entity: binary_sensor.my_printer_mesh
+    internal: true
+    attribute: x
+    filters:
+      - filter: "y"
+      - store_var: x
+  - entity: binary_sensor.my_printer_mesh
+    internal: true
+    attribute: "y"
+    filters:
+      - filter: "y"
+      - store_var: "y"
+  - entity: binary_sensor.my_printer_mesh
+    internal: true
+    attribute: z
+    filters:
+      - filter: "y"
+      - store_var: z
+    fn: |
+      $ex {
+        const indexes = [0];
+        for (let i = 1; i< vars.z.ys.length;i++){
+          const last = JSON.stringify(vars.z.ys[i-1]);
+          const curr = JSON.stringify(vars.z.ys[i]);
+          if (curr != last) indexes.push(i);
+        }
+        vars.xs = vars.x.ys.filter((_,i)=>indexes.includes(i)).map(ys=>ys.map((y, _,{length})=>y*200/(length-1)));
+        vars.ys = vars.y.ys.filter((_,i)=>indexes.includes(i)).map(ys=>ys.map((y, _,{length})=>y*200/(length-1)));
+        vars.zs = vars.z.ys.filter((_,i)=>indexes.includes(i))
+      }
+  - entity: ""
+    type: surface
+    name: third
+    showlegend: true
+    colorscale: Hot
+    x: $ex vars.xs.at(-1)
+    "y": $ex vars.ys.at(-1)
+    z: $ex vars.zs.at(-1)
+  - entity: ""
+    opacity: 0.3
+    showscale: false
+    type: surface
+    name: third
+    showlegend: true
+    colorscale: Greens
+    x: $ex vars.x.ys.at(-2)
+    "y": $ex vars.y.ys.at(-2)
+    z: $ex vars.z.ys.at(-2)
+  - entity: sensor.my_printer_x
+    internal: true
+    filters:
+      - resample: 2s
+      - store_var: xx
+  - entity: sensor.my_printer_y
+    internal: true
+    filters:
+      - resample: 2s
+      - store_var: yy
+  - entity: sensor.my_printer_z
+    internal: true
+    filters:
+      - resample: 2s
+      - store_var: zz
+  - entity: ""
+    type: scatter3d
+    mode: markers
+    showlegend: true
+    marker:
+      size2: 2
+      size: |
+        $ex vars.xx.ys.map((_,i,all)=>i==all.length-1?10:2)
+      color: >-
+        $ex vars.xx.ys.map((_,i,all)=>i==all.length-1?"red":"rgba(50, 50, 217,
+        0.3)")
+    line:
+      color: rgba(50, 50, 217, 0.3)
+      width: 1
+    fn: |
+      $ex {
+        vars.min_i = vars.zz.ys.findLastIndex((z,i, zs) => zs[i-1]-1>=z)
+        if (vars.min_i==-1)vars.min_i=0;
+      }
+    x: $ex vars.xx.ys.slice(vars.min_i)
+    "y": $ex vars.yy.ys.slice(vars.min_i)
+    z: $ex vars.zz.ys.slice(vars.min_i)
+refresh_interval: auto
+hours_to_show: 6h
+raw_plotly_config: true
+layout:
+  margin:
+    t: 0
+    l: 0
+    r: 0
+    b: 0
+  height: 500
+  scene:
+    annotations:
+      - x: $fn ({ vars }) => vars.xx.ys.at(-1)
+        "y": $fn ({ vars }) => vars.yy.ys.at(-1)
+        z: $fn ({ vars }) => vars.zz.ys.at(-1)
+        text: now
+        showarrow: true
+        arrowhead: 1
+    aspectratio:
+      x: 1
+      "y": 1
+      z: 1
+    xaxis:
+      title: X
+      domain:
+        - 0
+        - 1
+      range:
+        - 0
+        - 200
+    yaxis:
+      title: "Y"
+      domain:
+        - 0
+        - 1
+      range:
+        - 0
+        - 200
+    zaxis:
+      title: Z
+      domain:
+        - 0
+        - 1
+      range:
+        - -1
+        - 200
