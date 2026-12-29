@@ -2,14 +2,14 @@
 # Replace my_printer with your own.
 alias: Notify print paused (filament runout)
 description: ""
-trigger:
-  - platform: state
+triggers:
+  - trigger: state
     entity_id:
       - binary_sensor.my_printer_print_paused
     to: "on"
-condition: []
-action:
-  - service: notify.mobile_app_your_phone
+conditions: []
+actions:
+  - action: notify.mobile_app_your_phone
     data:
       message: >-
         Print paused{{ ' (' + states('sensor.my_printer_pause_reason') + ')'

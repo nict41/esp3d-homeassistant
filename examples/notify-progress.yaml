@@ -2,13 +2,13 @@
 # Replace my_printer with your own.
 alias: Notify print progress
 description: Notify print progress
-trigger:
-  - platform: state
+triggers:
+  - trigger: state
     entity_id:
       - sensor.my_printer_print_progress
-condition: []
-action:
-  - service: notify.mobile_app_your_phone
+conditions: []
+actions:
+  - action: notify.mobile_app_your_phone
     data:
       message: |
         {{ trigger.to_state.state }}% complete
