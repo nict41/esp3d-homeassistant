@@ -2,9 +2,9 @@
   "domain": "esp3d",
   "name": "ESP3D",
   "codeowners": [],
-  "documentation": "https://github.com/nict41/esp3d-homeassistant",
-  "iot_class": "local_polling",
   "config_flow": true,
-  "version": "1.0.0"
-
+  "documentation": "https://github.com/nict41/esp3d-homeassistant",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/nict41/esp3d-homeassistant/issues",
+  "version": "1.1.0.1"
 }

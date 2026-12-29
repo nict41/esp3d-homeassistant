@@ -116,8 +116,8 @@ Two sources are supported and can be used together:
 | SD card | `AUTO_REPORT_SD_STATUS` | Turn on the *Fetch print status* switch. Progress is the bytes read so far, as a share of the file. |
 | Touchscreen or host | `M73_REPORT` | Nothing to turn on. When the G-code contains an `M73` command, Marlin repeats it as `echo: M73 Progress: X%; Time left: Xm;`, which fills in `sensor.<device>_print_progress` (%) and `sensor.<device>_remaining` (minutes). |
 
-If the printer has sent any `M73` report, the progress sensor uses that and not the
-SD card figure.
+Once a print has sent an `M73` report, the progress sensor uses that and not the SD
+card figure. Opening another file on the SD card clears the last print's figures.
 
 ## Pause detection
 
@@ -175,7 +175,9 @@ sequence:
       message: "{{ reply.response }}"
 ```
 
-Choose one printer at a time. If you target several, only the first is used.
+If you target several printers, the reply is `responses` instead, with one entry per
+device ID. The action fails with an error if a printer isn't connected or doesn't
+answer in time.
 
 ## Examples
 
@@ -225,11 +227,12 @@ services > ESP3D**, remove the download in HACS (or delete
 
 ## Support
 
-For a problem that also happens with the original integration, use the
-[original project's issues](https://github.com/dbuezas/esp3d-homeassistant/issues).
-For the features this fork adds, open a
-[pull request](https://github.com/nict41/esp3d-homeassistant/pulls) with a fix or a
-description of the problem.
+[Open an issue](https://github.com/nict41/esp3d-homeassistant/issues) with your Home
+Assistant version, the firmware's name and version, and the debug log lines around
+the problem. [Pause detection](#pause-detection) shows how to turn on debug logging.
+
+If the problem also happens with the original integration, report it to the
+[original project](https://github.com/dbuezas/esp3d-homeassistant/issues) instead.
 
 ## Credits
 
