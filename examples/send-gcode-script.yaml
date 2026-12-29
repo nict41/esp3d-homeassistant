@@ -1,0 +1,16 @@
+# Sends whatever is typed in a text box to the printer. Used by status-card.yaml.
+#
+# 1. Create a Text helper named "Gcode to send" under
+#    Settings > Devices & services > Helpers, so that it is input_text.gcode_to_send.
+# 2. Create a script, choose Edit in YAML and paste this. Set its entity ID to
+#    script.send_gcode when you save it.
+#
+# Replace YOUR_DEVICE_ID with your own.
+alias: Send G-code
+sequence:
+  - action: esp3d.send_gcode
+    target:
+      device_id: YOUR_DEVICE_ID
+    data:
+      gcode: "{{ states('input_text.gcode_to_send') }}"
+mode: single

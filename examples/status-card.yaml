@@ -1,5 +1,6 @@
-# G-code, file and status controls. Optional: card-mod. Needs an input_text.gcode_to_send
-# helper and a script.send_gcode of your own; remove those two lines if you do not have them.
+# G-code, file and status controls. Optional: card-mod.
+# The box for typing G-code needs the helper and script in send-gcode-script.yaml.
+# Remove the input_text.gcode_to_send and script.send_gcode lines if you don't want it.
 # Replace YOUR_DEVICE_ID and my_printer with your own.
 type: vertical-stack
 cards:
@@ -40,8 +41,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:sd
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -54,8 +55,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:feature-search-outline
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -72,8 +73,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:play
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -86,10 +87,10 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:stop
         tap_action:
-          action: call-service
+          action: perform-action
           confirmation:
             text: Stop the print?
-          service: esp3d.send_gcode
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -104,8 +105,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:play-protected-content
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -122,8 +123,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:reload
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -137,8 +138,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:grid
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -155,8 +156,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:login
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -173,8 +174,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:logout
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -190,8 +191,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:arrow-left
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -203,8 +204,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:arrow-right
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -216,8 +217,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:arrow-up
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -229,8 +230,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:arrow-down
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -242,8 +243,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:arrow-up-down
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
@@ -274,8 +275,8 @@ cards:
         entity: sensor.my_printer_nozzle
         icon: mdi:arrow-left-right
         tap_action:
-          action: call-service
-          service: esp3d.send_gcode
+          action: perform-action
+          perform_action: esp3d.send_gcode
           target:
             device_id: YOUR_DEVICE_ID
           data:
