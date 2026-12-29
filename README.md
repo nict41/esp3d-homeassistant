@@ -136,6 +136,23 @@ status* switch.
 **There is no time left.** It comes only from `M73` commands, so your slicer has
 to add them to the G-code and the firmware needs `M73_REPORT`.
 
+## Updating and removing
+
+HACS shows new versions of this repository under **Settings**. After an update,
+restart Home Assistant.
+
+To remove the integration, delete the printer under **Settings > Devices &
+services > ESP3D**, remove the download in HACS (or delete
+`custom_components/esp3d`), then restart Home Assistant.
+
+## Support
+
+For a problem that also happens with the original integration, use the
+[original project's issues](https://github.com/dbuezas/esp3d-homeassistant/issues).
+For the features this fork adds, open a
+[pull request](https://github.com/nict41/esp3d-homeassistant/pulls) with a fix or a
+description of the problem.
+
 ## Credits
 
 The original integration is by [David Buezas](https://github.com/dbuezas) and
