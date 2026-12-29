@@ -1,0 +1,52 @@
+name: Bug report
+description: The integration does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read [Troubleshooting](https://github.com/nict41/esp3d-homeassistant#troubleshooting) first.
+
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+      description: Shown in HACS, or in `custom_components/esp3d/manifest.json`.
+      placeholder: "1.1.0.1"
+    validations:
+      required: true
+
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.3"
+    validations:
+      required: true
+
+  - type: input
+    id: printer
+    attributes:
+      label: Printer, firmware and adapter
+      placeholder: "Ender 3, Marlin 2.1.2, ESP3D 3.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug log
+      description: Turn on [debug logging](https://github.com/nict41/esp3d-homeassistant#pause-detection), repeat the problem, then paste the lines around it. Remove addresses first.
+      render: text

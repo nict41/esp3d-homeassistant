@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Original integration
+    url: https://github.com/dbuezas/esp3d-homeassistant/issues
+    about: If the problem also happens with the original integration, report it there.

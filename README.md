@@ -234,6 +234,9 @@ the problem. [Pause detection](#pause-detection) shows how to turn on debug logg
 If the problem also happens with the original integration, report it to the
 [original project](https://github.com/dbuezas/esp3d-homeassistant/issues) instead.
 
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version, and
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the tests.
+
 ## Credits
 
 The original integration is by [David Buezas](https://github.com/dbuezas) and
